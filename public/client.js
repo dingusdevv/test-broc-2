@@ -531,11 +531,15 @@
     btnPass.onclick = () => socket.emit('pass_after_draw', {}, (res) => { if (res && res.error) toast(res.error); });
     btnUno.onclick = () => socket.emit('call_uno', {}, (res) => { if (res && res.error) toast(res.error); });
 
-    // Wild Draw Four response modal
+
+    // Auto-Accept Wild Draw Four
     if (state.phase === 'awaiting_wd4_response' && state.pendingWD4 && state.pendingWD4.targetId === myPlayerId) {
-      const played = state.players.find(p => p.id === state.pendingWD4.playerId);
-      $('#wd4-sub').textContent = `${played ? played.name : 'A player'} played Wild Draw Four. Challenge if you think they had a matching color card, or accept and draw 4.`;
-      showModal('#modal-wd4');
+      // Automatically tell the server we are accepting the draw
+      socket.emit('respond_wd4', { challenge: false }, (res) => { 
+        if (res && res.error) toast(res.error); 
+      });
+      // Ensure the modal remains hidden (or is hidden)
+      hideModal('#modal-wd4');
     } else {
       hideModal('#modal-wd4');
     }
