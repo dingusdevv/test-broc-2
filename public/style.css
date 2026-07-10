@@ -244,7 +244,10 @@ body.debug-targeting .my-hand-wrap:hover { outline: 2px dashed var(--gold); outl
 .my-hand .card:hover { transform: translateY(-16px); z-index: 5; box-shadow: 0 14px 26px rgba(0,0,0,.65); }
 .my-hand .card.playable { outline: 3px solid var(--gold); box-shadow: 0 0 16px rgba(232,185,74,.45); }
 .my-hand .card.unplayable {
-  cursor: not-allowed; filter: grayscale(0.9) brightness(.45); opacity: .55 !important;
+  /* Changed grayscale from 0.9 to 0.5, brightness from 0.45 to 0.7, and opacity from 0.55 to 0.75 */
+  cursor: not-allowed; 
+  filter: grayscale(0.5) brightness(0.7); 
+  opacity: 0.75 !important;
 }
 .my-hand .card.playing-out { visibility: hidden; }
 
