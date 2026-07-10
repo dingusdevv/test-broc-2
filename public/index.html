@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UNO Online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=3" />
+</head>
+<body>
+
+<!-- ===================== LOBBY SCREEN ===================== -->
+<div id="screen-lobby" class="screen">
+  <div class="lobby-wrap">
+    <div class="brand">
+      <div class="brand-mark">
+        <span class="chip chip-red"></span><span class="chip chip-yellow"></span><span class="chip chip-green"></span><span class="chip chip-blue"></span>
+      </div>
+      <h1>UNO <span>Online</span></h1>
+      <p class="tag">Official rules. No stacking, no mercy.</p>
+    </div>
+
+    <div id="lobby-forms" class="card-panel">
+      <label class="field">
+        <span>Your name</span>
+        <input id="input-name" type="text" maxlength="20" placeholder="e.g. Riley" autocomplete="off" />
+      </label>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="create">Create room</button>
+        <button class="tab" data-tab="join">Join room</button>
+      </div>
+
+      <div id="tab-create" class="tab-panel active">
+        <div class="opts-grid">
+          <label class="field small">
+            <span>Target score</span>
+            <input id="input-target" type="number" value="500" min="100" step="50" />
+          </label>
+          <label class="field-check">
+            <input id="input-extended" type="checkbox" />
+            <span>Use 112-card deck (adds Wild Customizable + Wild Swap/Shuffle Hands)</span>
+          </label>
+          <div id="extra-wild-choice" class="field-check sub hidden">
+            <label><input type="radio" name="extraWild" value="swap" checked /> Include Wild Swap Hands</label>
+            <label><input type="radio" name="extraWild" value="shuffle" /> Include Wild Shuffle Hands</label>
+          </div>
+        </div>
+        <button id="btn-create" class="btn-primary">Create room</button>
+      </div>
+
+      <div id="tab-join" class="tab-panel">
+        <label class="field">
+          <span>Room code</span>
+          <input id="input-code" type="text" maxlength="4" placeholder="ABCD" autocomplete="off" style="text-transform:uppercase" />
+        </label>
+        <button id="btn-join" class="btn-primary">Join room</button>
+      </div>
+
+      <p id="lobby-error" class="error hidden"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== WAITING ROOM SCREEN ===================== -->
+<div id="screen-waiting" class="screen hidden">
+  <div class="lobby-wrap">
+    <div class="card-panel">
+      <h2>Room <span id="waiting-code" class="room-code"></span></h2>
+      <p class="muted">Share this code with friends so they can join.</p>
+      <ul id="waiting-players" class="player-list"></ul>
+      <div id="host-controls" class="hidden">
+        <div class="opts-grid">
+          <label class="field small">
+            <span>Target score</span>
+            <input id="wait-input-target" type="number" value="500" min="100" step="50" />
+          </label>
+          <label class="field-check">
+            <input id="wait-input-extended" type="checkbox" />
+            <span>Use 112-card deck (Wild Customizable + Swap/Shuffle Hands)</span>
+          </label>
+        </div>
+        <button id="btn-start" class="btn-primary">Start game</button>
+        <p class="muted small">Need at least 2 players.</p>
+      </div>
+      <p id="waiting-hint" class="muted"></p>
+      <button id="btn-leave-waiting" class="btn-ghost">Leave room</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== GAME SCREEN ===================== -->
+<div id="screen-game" class="screen hidden">
+  <div class="table">
+    <div class="topbar">
+      <div class="room-badge">Room <b id="game-room-code"></b></div>
+      <div id="direction-indicator" class="direction">↻ clockwise</div>
+      <div class="target-badge">First to <span id="target-score-display">500</span> pts</div>
+    </div>
+
+    <div class="game-area">
+      <div id="opponents-left" class="seats-side seats-left"></div>
+
+      <div class="game-center">
+        <div id="opponents-top" class="seats-top"></div>
+
+        <div class="center-area">
+          <div class="pile-row">
+            <div class="pile draw-pile" id="draw-pile">
+              <div class="card card-back"></div>
+              <div class="pile-count" id="draw-count">0</div>
+            </div>
+            <div class="pile discard-pile" id="discard-pile-wrap">
+              <div id="discard-top"></div>
+            </div>
+          </div>
+          <div id="color-indicator" class="color-indicator"></div>
+          <div id="turn-banner" class="turn-banner"></div>
+        </div>
+      </div>
+
+      <div id="opponents-right" class="seats-side seats-right"></div>
+    </div>
+
+    <div id="action-row" class="action-row hidden">
+      <button id="btn-draw" class="btn-primary">Draw card</button>
+      <button id="btn-pass-drawn" class="btn-ghost hidden">Keep &amp; pass</button>
+      <button id="btn-call-uno" class="btn-uno hidden">UNO!</button>
+    </div>
+
+    <div id="catch-row" class="catch-row"></div>
+
+    <div id="my-hand-wrap" class="my-hand-wrap">
+      <div class="my-name-row">
+        <span id="my-name-label"></span>
+        <span id="my-score-label" class="muted small"></span>
+      </div>
+      <div id="my-hand" class="my-hand"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== DEBUG CORNER ===================== -->
+<div id="debug-corner">
+  <button id="debug-toggle-btn" title="Debug">⚙</button>
+  <div id="debug-panel" class="hidden">
+    <div id="debug-login-block">
+      <label class="field small" style="margin-bottom:8px;">
+        <span>Server password</span>
+        <input id="debug-password" type="password" placeholder="••••••••" autocomplete="off" />
+      </label>
+      <button id="debug-submit" class="btn-primary" style="padding:8px;">Unlock</button>
+      <p id="debug-error" class="error hidden" style="margin-top:8px;"></p>
+    </div>
+    <div id="debug-tools-block" class="hidden">
+      <div class="field-check"><input id="debug-show-hands" type="checkbox" /><span>Reveal opponents' hands</span></div>
+      <div class="debug-actions">
+        <span class="muted small">Click a button, then click an opponent to target them:</span>
+        <div class="debug-action-row">
+          <button id="debug-arm-draw1" class="btn-ghost debug-arm-btn">+1 card</button>
+          <button id="debug-arm-give4" class="btn-ghost debug-arm-btn">Give +4</button>
+          <button id="debug-arm-givewild" class="btn-ghost debug-arm-btn">Give wild</button>
+        </div>
+        <p id="debug-armed-hint" class="muted small hidden"></p>
+      </div>
+      <div id="debug-info" class="debug-info"></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===================== MODALS ===================== -->
+<div id="modal-color" class="modal hidden">
+  <div class="modal-box">
+    <h3>Choose a color</h3>
+    <div class="color-pick-grid">
+      <button class="color-pick red" data-color="red"></button>
+      <button class="color-pick yellow" data-color="yellow"></button>
+      <button class="color-pick green" data-color="green"></button>
+      <button class="color-pick blue" data-color="blue"></button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-swap" class="modal hidden">
+  <div class="modal-box">
+    <h3>Swap hands with…</h3>
+    <div id="swap-target-list" class="swap-target-list"></div>
+  </div>
+</div>
+
+<div id="modal-wd4" class="modal hidden">
+  <div class="modal-box">
+    <h3 id="wd4-title">Wild Draw Four played</h3>
+    <p id="wd4-sub" class="muted">You may challenge if you think it was played illegally.</p>
+    <div class="wd4-actions">
+      <button id="btn-wd4-challenge" class="btn-ghost">Challenge</button>
+      <button id="btn-wd4-accept" class="btn-primary">Draw 4 &amp; pass</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-round" class="modal hidden">
+  <div class="modal-box">
+    <h3 id="round-title">Round over</h3>
+    <div id="round-scores" class="round-scores"></div>
+    <button id="btn-next-round" class="btn-primary hidden">Start next round</button>
+    <p id="round-wait-hint" class="muted hidden">Waiting for host to start the next round…</p>
+  </div>
+</div>
+
+<div id="modal-gameover" class="modal hidden">
+  <div class="modal-box">
+    <h3 id="gameover-title">We have a winner!</h3>
+    <div id="gameover-scores" class="round-scores"></div>
+    <button id="btn-back-lobby" class="btn-primary">Back to lobby</button>
+  </div>
+</div>
+
+<div id="fly-layer"></div>
+<div id="event-banner"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="client.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "uno-online",
+  "version": "1.0.0",
+  "description": "Play official-rules UNO online with friends over a browser.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  }
+}
